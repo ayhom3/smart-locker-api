@@ -1,56 +1,61 @@
-import express, { Request, Response } from 'express';
+import express, { Request, Response, NextFunction } from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
-import { supabase } from './lib/db';
 import { emitLog } from './lib/logger';
-import { requireRole } from './lib/auth';
+import streamRouter from './routes/stream';
+import locationsRouter from './routes/locations';
+import compartmentsRouter from './routes/compartments';
 
 dotenv.config();
 
 const app = express();
 const PORT = process.env.PORT || 4000;
 
-// 1. Middleware: allow cross-origin requests and parse incoming JSON bodies
+// 1. Core middleware
 app.use(cors());
 app.use(express.json());
 
-// 2. Test Route 1: Check server + Supabase database connection
-app.get('/api/health', async (_req: Request, res: Response) => {
-  const start = performance.now();
-  const { data, error } = await supabase.from('locations').select('name');
-  const latencyMs = Math.round(performance.now() - start);
-
-  if (error) {
-    res.status(500).json({ status: 'error', message: error.message });
-    return;
+// 2. Request & latency telemetry middleware (emits to /api/stream)
+app.use((req: Request, res: Response, next: NextFunction) => {
+  // Avoid recursive logging on the SSE stream itself
+  if (req.path === '/api/stream') {
+    return next();
   }
 
+  const start = Date.now();
   emitLog({
-    method: 'GET',
-    route: '/api/health',
-    step: 'SQL',
-    message: `Connected to Supabase! Found ${data.length} locations`,
-    latencyMs,
-    statusCode: 200,
+    method: req.method,
+    route: req.originalUrl,
+    step: 'REQUEST',
+    message: `Incoming ${req.method} ${req.originalUrl}`,
   });
 
-  res.status(200).json({
-    status: 'ok',
-    database: 'connected',
-    locations: data,
-    latencyMs,
+  res.on('finish', () => {
+    const latencyMs = Date.now() - start;
+    emitLog({
+      method: req.method,
+      route: req.originalUrl,
+      step: 'RESPONSE',
+      message: `Completed with status ${res.statusCode}`,
+      latencyMs,
+      statusCode: res.statusCode,
+    });
   });
+
+  next();
 });
 
-// 3. Test Route 2: Verify RBAC middleware (Courier only)
-app.get('/api/test-courier', requireRole('COURIER'), (req: Request, res: Response) => {
-  res.status(200).json({
-    message: 'Access granted!',
-    authenticatedAs: req.role,
-  });
+// 3. Health check
+app.get('/api/health', (_req: Request, res: Response) => {
+  res.status(200).json({ status: 'ok', service: 'smart-locker-api' });
 });
 
-// 4. Start the HTTP server
+// 4. Mount domain routers
+app.use('/api/stream', streamRouter);
+app.use('/api/locations', locationsRouter);
+app.use('/api/compartments', compartmentsRouter);
+
+// 5. Start server
 app.listen(PORT, () => {
-  console.log(`Smart Locker API running at http://localhost:${PORT}`);
+  console.log(`Smart Locker API running on http://localhost:${PORT}`);
 });
