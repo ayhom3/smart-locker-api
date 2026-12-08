@@ -8,16 +8,21 @@ It handles parcel deliveries, PIN-code pickups, door locking after failed PIN at
 
 ### 1. Database Setup (`supabase/schema.sql`)
 Created four connected PostgreSQL tables with built-in rules to keep data valid:
-* **`locations`** - Locker sites (`Berlin Mitte`, `Berlin Kreuzberg`).
-* **`lockers`** - Physical locker cabinets at each site (`BER-MIT-01`, `BER-KRZ-01`).
-* **`compartments`** - 4 individual doors (`01` to `04`) per cabinet. Each door tracks its status (`EMPTY`, `OCCUPIED`, or `LOCKED`) and locks automatically after `3` wrong PIN attempts.
-* **`compartment_events`** - History log that records every action, who did it, and when it happened.
+- **`locations`** - Locker sites (`Berlin Mitte`, `Berlin Kreuzberg`).
+- **`lockers`** - Physical locker cabinets at each site (`BER-MIT-01`, `BER-KRZ-01`).
+- **`compartments`** - 4 individual doors (`01` to `04`) per cabinet. Each door tracks its status (`EMPTY`, `OCCUPIED`, or `LOCKED`) and locks automatically after `3` wrong PIN attempts.
+- **`compartment_events`** - History log that records every action, who did it, and when it happened.
 
 ### 2. Backend Core (`server/src/`)
-* **Database Connection (`lib/db.ts`)** - Connects the Express server to Supabase using secure server credentials.
-* **Live Log Streamer (`lib/logger.ts`)** - Broadcasts every auth check, database query, and door status change in real time so a frontend inspector can display them live.
-* **Role & Token Checks (`lib/auth.ts`)** - Checks `Authorization: Bearer <token>` headers to identify whether a request comes from a `COURIER`, `CUSTOMER`, or `GUEST`, blocking unauthorized actions (`401` / `403`).
-* **Types & Starter Server (`lib/types.ts`, `index.ts`)** - Defines data shapes in TypeScript and provides test endpoints (`/api/health` and `/api/test-courier`) to verify the database connection and role checks.
+- **Database Connection (`lib/db.ts`)** - Connects the Express server to Supabase using secure server credentials.
+- **Live Log Streamer (`lib/logger.ts`)** - Broadcasts every auth check, database query, and door status change in real time so a frontend inspector can display them live.
+- **Role & Token Checks (`lib/auth.ts`)** - Checks `Authorization: Bearer <token>` headers to identify whether a request comes from a `COURIER`, `CUSTOMER`, or `GUEST`, blocking unauthorized actions (`401` / `403`).
+- **Types & Starter Server (`lib/types.ts`, `index.ts`)** - Defines data shapes in TypeScript and mounts the API routes to handle database queries and role checks.
+
+### 3. API Routes (`server/src/routes/`)
+- **Live Backend Stream (`routes/stream.ts`)** - Opens a Server-Sent Events (`GET /api/stream`) connection so clients receive live step-by-step backend execution logs.
+- **Public Locations (`routes/locations.ts`)** - Serves `GET /api/locations` with all Berlin sites, cabinets, and door statuses while hiding sensitive `pin_code` values.
+- **Compartment State Machine (`routes/compartments.ts`)** - Handles parcel drop-offs (`POST /api/compartments/:id/assign`), customer PIN pickups and 3-attempt lockouts (`POST /api/compartments/:id/verify`), courier overrides (`POST /api/compartments/:id/release`), and door audit logs (`GET /api/compartments/:id/events`).
 
 ---
 
