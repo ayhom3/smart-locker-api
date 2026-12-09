@@ -17,9 +17,11 @@ Created four connected PostgreSQL tables with built-in rules to keep data valid:
 - **Database Connection (`lib/db.ts`)** - Connects the Express server to Supabase using secure server credentials.
 - **Live Log Streamer (`lib/logger.ts`)** - Broadcasts every auth check, database query, and door status change in real time so a frontend inspector can display them live.
 - **Role & Token Checks (`lib/auth.ts`)** - Checks `Authorization: Bearer <token>` headers to identify whether a request comes from a `COURIER`, `CUSTOMER`, or `GUEST`, blocking unauthorized actions (`401` / `403`).
-- **Types & Starter Server (`lib/types.ts`, `index.ts`)** - Defines data shapes in TypeScript and mounts the API routes to handle database queries and role checks.
+- **Types & Starter Server (`lib/types.ts`, `index.ts`)** - Defines data shapes in TypeScript, serves root overview (`GET /`) and health check (`GET /api/health`) endpoints, and mounts all API routers.
+
 
 ### 3. API Routes (`server/src/routes/`)
+- **Root & Health (`index.ts`)** - Serves `GET /` (API overview and endpoint directory) and `GET /api/health` (server status check).
 - **Live Backend Stream (`routes/stream.ts`)** - Opens a Server-Sent Events (`GET /api/stream`) connection so clients receive live step-by-step backend execution logs.
 - **Public Locations (`routes/locations.ts`)** - Serves `GET /api/locations` with all Berlin sites, cabinets, and door statuses while hiding sensitive `pin_code` values.
 - **Compartment State Machine (`routes/compartments.ts`)** - Handles parcel drop-offs (`POST /api/compartments/:id/assign`), customer PIN pickups and 3-attempt lockouts (`POST /api/compartments/:id/verify`), courier overrides (`POST /api/compartments/:id/release`), and door audit logs (`GET /api/compartments/:id/events`).

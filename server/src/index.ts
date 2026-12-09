@@ -45,6 +45,22 @@ app.use((req: Request, res: Response, next: NextFunction) => {
   next();
 });
 
+app.get('/', (_req: Request, res: Response) => {
+  res.status(200).json({
+    service: 'Smart Locker API',
+    status: 'running',
+    endpoints: {
+      health: 'GET /api/health',
+      stream: 'GET /api/stream',
+      locations: 'GET /api/locations',
+      assign: 'POST /api/compartments/:id/assign',
+      verify: 'POST /api/compartments/:id/verify',
+      release: 'POST /api/compartments/:id/release',
+      events: 'GET /api/compartments/:id/events',
+    },
+  });
+});
+
 // 3. Health check
 app.get('/api/health', (_req: Request, res: Response) => {
   res.status(200).json({ status: 'ok', service: 'smart-locker-api' });
