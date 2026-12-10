@@ -179,14 +179,16 @@ export default function App() {
             (locations ?? []).map((loc) => (
               <div key={loc.id} className="location-card">
                 <h2>
-                  {loc.name} <span className="muted">({loc.code})</span>
+                  {loc.name}
+                  {loc.code && <span className="muted"> ({loc.code})</span>}
                 </h2>
                 <p className="address">{loc.address}</p>
 
                 {(loc.lockers ?? []).map((locker) => (
                   <div key={locker.id} className="locker-group">
                     <h3>
-                      Cabinet {locker.code} — {locker.name}
+                      Cabinet {locker.code}
+                      {locker.name ? ` — ${locker.name}` : ''}
                     </h3>
 
                     <div className="slots-grid">
@@ -200,7 +202,9 @@ export default function App() {
                           </div>
 
                           <div className="slot-meta">
-                            <div>Tracking: {comp.tracking_id ?? '—'}</div>
+                            <div>
+                              Tracking: {comp.tracking_id ? comp.tracking_id : 'None'}
+                            </div>
                             <div>Failed PINs: {comp.failed_attempts} / 3</div>
                           </div>
 
