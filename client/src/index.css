@@ -96,8 +96,20 @@ body {
   .workspace {
     grid-template-columns: 1fr;
   }
-}
 
+  .telemetry-panel {
+    order: -1;
+    position: static;
+  }
+
+  .history-panel {
+    position: static;
+  }
+
+  .log-console {
+    height: 260px;
+  }
+}
 .location-card,
 .history-panel,
 .telemetry-panel {
