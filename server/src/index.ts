@@ -10,9 +10,25 @@ dotenv.config();
 
 const app = express();
 const PORT = process.env.PORT || 4000;
+const allowedOrigins = (process.env.CORS_ORIGIN || 'http://localhost:5173')
+  .split(',')
+  .map((o) => o.trim());
+
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      if (!origin || allowedOrigins.includes(origin) || allowedOrigins.includes('*')) {
+        callback(null, true);
+      } else {
+        callback(new Error(`CORS blocked for origin: ${origin}`));
+      }
+    },
+    methods: ['GET', 'POST', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
+  })
+);
 
 // 1. Core middleware
-app.use(cors());
 app.use(express.json());
 
 // 2. Request & latency telemetry middleware (emits to /api/stream)
@@ -73,5 +89,5 @@ app.use('/api/compartments', compartmentsRouter);
 
 // 5. Start server
 app.listen(PORT, () => {
-  console.log(`Smart Locker API running on http://localhost:${PORT}`);
+  console.log(`Smart Locker API running on port ${PORT}`);
 });
