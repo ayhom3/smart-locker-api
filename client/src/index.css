@@ -92,24 +92,6 @@ body {
   align-items: start;
 }
 
-@media (max-width: 1200px) {
-  .workspace {
-    grid-template-columns: 1fr;
-  }
-
-  .telemetry-panel {
-    order: -1;
-    position: static;
-  }
-
-  .history-panel {
-    position: static;
-  }
-
-  .log-console {
-    height: 260px;
-  }
-}
 .location-card,
 .history-panel,
 .telemetry-panel {
@@ -309,13 +291,6 @@ body {
 }
 
 .log-line {
-  padding: 6px 8px;
-  border-radius: 4px;
-  margin-bottom: 2px;
-  word-break: break-word;
-}
-
-.log-line {
   padding: 4px 8px;
   border-radius: 0;
   margin-bottom: 0;
@@ -342,3 +317,22 @@ body {
 .cat-STATE_MACHINE .log-cat { color: #4ade80; }
 .cat-RESPONSE .log-cat { color: #94a3b8; }
 .cat-ERROR .log-cat { color: #f87171; }
+
+@media (max-width: 1200px) {
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+
+  .telemetry-panel {
+    order: -1;
+    position: static;
+  }
+
+  .history-panel {
+    position: static;
+  }
+
+  .log-console {
+    height: 260px;
+  }
+}
